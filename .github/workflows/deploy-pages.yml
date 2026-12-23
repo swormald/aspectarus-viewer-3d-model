@@ -1,4 +1,4 @@
-name: Publish Aspectaris site
+name: Publish Aspectarus site
 on:
   push:
     branches: [main]

@@ -5,6 +5,6 @@
   "name": "3D model viewer",
   "entrypoints": {},
   "accepts": [
-    "aspectaris.part-stats.v1"
+    "aspectarus.part-stats.v1"
   ]
 }
