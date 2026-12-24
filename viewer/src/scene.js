@@ -75,14 +75,13 @@ function dispose(root) {
 
 // The 3D canvas. It shows one model at a time and calls onPick with a part id when a part is clicked.
 export function createScene(container, onPick) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
   container.append(canvas);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#FFFFFF');
   const light = new THREE.DirectionalLight('#ffffff', 2);
   light.position.set(2, 4, 5);
   scene.add(light, new THREE.HemisphereLight('#ffffff', '#405447', 2));
