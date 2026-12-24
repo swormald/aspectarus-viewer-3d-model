@@ -4,12 +4,15 @@
   "id": "3905030e-13c2-50de-843d-9dccf81d7249",
   "name": "3D model viewer",
   "description": "Shows 3D models with named parts that can be found, selected and faded.",
-  "viewer": {
-    "module": "viewer/viewer.js",
-    "stylesheet": "viewer/style.css",
-    "icon": "viewer/icon.svg",
-    "accepts": {
-      "aspectarus.glb-model.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-human-body/e23d31a2e634e3dbbeca19420fef171faa0b30f4/db/schemas/glb-model.v1.schema.json"
+  "viewers": {
+    "model": {
+      "name": "3D model viewer",
+      "preview": "viewer/preview.jpg",
+      "module": "viewer/viewer.js",
+      "stylesheet": "viewer/style.css",
+      "accepts": {
+        "aspectarus.glb-model.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-human-body/e23d31a2e634e3dbbeca19420fef171faa0b30f4/db/schemas/glb-model.v1.schema.json"
+      }
     }
   }
 }
