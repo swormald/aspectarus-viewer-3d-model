@@ -1,14 +1,1 @@
-{
-  "$schema": "https://swormald.github.io/aspectarus/schema/v1/manifest.schema.json",
-  "schemaVersion": 1,
-  "id": "3905030e-13c2-50de-843d-9dccf81d7249",
-  "repoType": "viewer-3d",
-  "name": "3D model viewer",
-  "entrypoints": {},
-  "accepts": [
-    "aspectarus.part-stats.v1"
-  ],
-  "schemas": {
-    "aspectarus.part-stats.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-body-part-stats/d1723abf1aff87742f03357b064fd597f3e0c2b6/schemas/part-stats.v1.schema.json"
-  }
-}
+../../manifest.json
