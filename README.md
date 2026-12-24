@@ -15,3 +15,7 @@ Models over 20 MB load only when you ask for them.
     npm ci
     npm run dev      # demo on http://localhost:8000, rebuilt on every change
     npm run build    # writes viewer/viewer.js
+
+## License
+
+[GPL-3.0](LICENSE). A repo that copies this code must use the same license.
