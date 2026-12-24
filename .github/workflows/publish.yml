@@ -7,7 +7,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
-concurrency: github-pages
+concurrency:
+  group: github-pages
 jobs:
   publish:
     uses: swormald/aspectarus/.github/workflows/publish.yml@v1

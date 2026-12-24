@@ -3,14 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "esbuild viewer/src/viewer.js --bundle --minify --format=esm --target=es2022 --outfile=viewer/viewer.js",
+    "dev": "npm run build -- --servedir=viewer --watch"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "vite": "^6.4.6"
+    "esbuild": "0.28.2"
   }
 }
