@@ -9,7 +9,7 @@
     "stylesheet": "viewer/style.css",
     "icon": "viewer/icon.svg",
     "accepts": {
-      "aspectarus.glb-model.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-human-body/0000000000000000000000000000000000000000/db/schemas/glb-model.v1.schema.json"
+      "aspectarus.glb-model.v1": "https://raw.githubusercontent.com/swormald/aspectarus-db-human-body/e23d31a2e634e3dbbeca19420fef171faa0b30f4/db/schemas/glb-model.v1.schema.json"
     }
   }
 }
