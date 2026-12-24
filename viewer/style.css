@@ -26,8 +26,8 @@
   gap: .5rem;
   min-height: 0;
   padding: .75rem;
-  color: #FFF;
-  background: var(--forest);
+  color: var(--forest);
+  border-right: 1px solid var(--forest);
 }
 
 .model-panel h1, .model-panel p { margin: 0; }
@@ -38,7 +38,7 @@
   padding: .35rem .5rem;
   color: var(--ink);
   background: var(--paper);
-  border: 1px solid #93C193;
+  border: 1px solid var(--forest);
 }
 
 .model-selection { font-size: 1.35rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
@@ -47,12 +47,10 @@
   flex: 1;
   min-height: 0;
   margin: 0;
-  padding: .35rem;
+  padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  color: var(--forest);
-  background: var(--paper);
 }
 
 .model-parts li + li { margin-top: .25rem; }
@@ -117,7 +115,7 @@
 
 @media (max-width: 720px) and (orientation: portrait) {
   .model-viewer { grid-template: minmax(0, 1fr) minmax(0, 45%) / minmax(0, 1fr); }
-  .model-panel { order: 1; padding: .5rem .75rem max(.5rem, env(safe-area-inset-bottom)); }
+  .model-panel { order: 1; padding: .5rem .75rem max(.5rem, env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--forest); }
   .model-panel :is(select, input) { font-size: 1rem; }
   .model-selection { font-size: 1.15rem; }
 }
