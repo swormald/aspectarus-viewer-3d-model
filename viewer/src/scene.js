@@ -82,7 +82,7 @@ export function createScene(container, onPick) {
   container.append(canvas);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#F6F5F0');
+  scene.background = new THREE.Color('#FFFFFF');
   const light = new THREE.DirectionalLight('#ffffff', 2);
   light.position.set(2, 4, 5);
   scene.add(light, new THREE.HemisphereLight('#ffffff', '#405447', 2));
