@@ -32,14 +32,13 @@
   border-right: 1px solid var(--forest);
 }
 
-/* A hatched shadow over the model. */
+/* A shadow drawn as engineering hatching over the model. */
 .model-panel::after {
   position: absolute;
   inset: 0 auto 0 calc(100% + 1px);
-  width: 12px;
+  width: 10px;
   content: '';
-  background: linear-gradient(135deg, #212E21 0 10%, transparent 10% 50%, #212E21 50% 60%, transparent 60%) 0 0 / 6px 6px;
-  mask-image: linear-gradient(to right, #000, transparent);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1-1l8 8M-1 5l2 2M5-1l2 2' stroke='%23212E21' stroke-width='.75'/%3E%3C/svg%3E");
   pointer-events: none;
 }
 
@@ -129,7 +128,7 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .model-viewer { grid-template: minmax(0, 1fr) minmax(0, 45%) / minmax(0, 1fr); }
   .model-panel { order: 1; padding: .5rem .75rem max(.5rem, env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--forest); }
-  .model-panel::after { inset: auto 0 calc(100% + 1px); width: auto; height: 12px; mask-image: linear-gradient(to top, #000, transparent); }
+  .model-panel::after { inset: auto 0 calc(100% + 1px); width: auto; height: 10px; }
   .model-panel :is(select, input) { font-size: 1rem; }
   .model-selection { font-size: 1.15rem; }
 }
