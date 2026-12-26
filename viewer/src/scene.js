@@ -73,8 +73,16 @@ function dispose(root) {
   });
 }
 
-// The 3D canvas. It shows one model at a time and calls onPick with a part id when a part is clicked.
-export function createScene(container, onPick) {
+// The closest and farthest distance of the camera, and where it starts, in sizes of the model.
+const distances = { near: 0.25, far: 4, start: 1.65 };
+const zoomRange = Math.log(distances.far / distances.near);
+const zoomOf = distance => Math.log(distances.far / distance) / zoomRange;
+const distanceOf = zoom => distances.far / Math.exp(zoom * zoomRange);
+export const startZoom = zoomOf(distances.start);
+
+// The 3D canvas. It shows one model at a time and calls onPick with a part id when a part is clicked,
+// and onZoom with the zoom, from 0 to 1, when the camera moves.
+export function createScene(container, onPick, onZoom) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const canvas = renderer.domElement;
@@ -87,6 +95,7 @@ export function createScene(container, onPick) {
   scene.add(light, new THREE.HemisphereLight('#ffffff', '#405447', 2));
   const camera = new THREE.PerspectiveCamera(34);
   const controls = new OrbitControls(camera, canvas);
+  controls.zoomSpeed = 2.5;
 
   let model;
   let selected;
@@ -94,7 +103,10 @@ export function createScene(container, onPick) {
   const faded = new Set();
 
   const render = () => renderer.render(scene, camera);
-  controls.addEventListener('change', render);
+  controls.addEventListener('change', () => {
+    render();
+    if (model) onZoom(zoomOf(controls.getDistance() / model.size));
+  });
   new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = container;
     if (!width || !height) return;
@@ -169,11 +181,18 @@ export function createScene(container, onPick) {
     render();
   }
 
+  function zoomTo(zoom) {
+    if (!model) return;
+    camera.position.sub(controls.target).setLength(distanceOf(zoom) * model.size).add(controls.target);
+    controls.update();
+  }
+
   return {
     clear,
+    zoomTo,
 
     // Shows a model unless `signal` was aborted while it was being parsed.
-    async show(bytes, { name, parts }, signal) {
+    async show(bytes, { name, parts }, zoom, signal) {
       const next = await parseModel(bytes, parts);
       if (signal.aborted) return dispose(next.root);
       clear();
@@ -185,10 +204,10 @@ export function createScene(container, onPick) {
       camera.far = size * 25;
       camera.updateProjectionMatrix();
       camera.position.copy(center).add(new THREE.Vector3(size * 0.13, size * 0.05, size * 1.65));
-      controls.minDistance = size * 0.25;
-      controls.maxDistance = size * 8;
+      controls.minDistance = size * distances.near;
+      controls.maxDistance = size * distances.far;
       controls.target.copy(center);
-      controls.update();
+      zoomTo(zoom);
       render();
     },
 

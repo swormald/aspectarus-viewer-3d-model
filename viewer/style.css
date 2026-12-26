@@ -111,7 +111,9 @@
 
 @media (max-width: 720px) and (orientation: portrait) {
   .model-viewer { grid-template: minmax(0, 1fr) minmax(0, 45%) / minmax(0, 1fr); }
-  .model-panel { order: 1; padding: .5rem .75rem max(.5rem, env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--ink); }
+  /* Aspectarus has its ruler on the right. */
+  .model-tools { right: 3rem; }
+  .model-panel { order: 1; padding: .5rem 3rem max(.5rem, env(safe-area-inset-bottom)) .75rem; border-right: 0; border-top: 1px solid var(--ink); }
   .model-panel :is(select, input) { font-size: 1rem; }
   .model-selection { font-size: 1.15rem; }
 }

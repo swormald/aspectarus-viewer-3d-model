@@ -1,6 +1,7 @@
-import { createScene } from './scene.js';
+import { createScene, startZoom } from './scene.js';
 
 const FORMAT = 'aspectarus.glb-model.v1';
+const marks = ['Model', 'Part', 'Detail']; // the zoom, from one end to the other
 const MB = 1e6;
 const AUTO_LOAD_LIMIT = 20 * MB; // Larger models load only when the user asks for them.
 
@@ -49,12 +50,13 @@ async function download(url, limit, signal, onProgress) {
   return new Blob(chunks).arrayBuffer();
 }
 
-export function mount(container, { data, selected, onSelect }) {
+export function mount(container, { data, selected, view, onSelect, onView }) {
   let records = readRecords(data);
   let current; // the record being shown
   let currentPart; // id of the selected part in it
   let loading; // AbortController of the load in progress
   let partButtons = new Map();
+  let zoom = view?.zoom ?? startZoom;
 
   const title = element('h1');
   const picker = element('select', { ariaLabel: 'Model' });
@@ -72,7 +74,7 @@ export function mount(container, { data, selected, onSelect }) {
     rotate, pan, fade, restore);
   const notice = element('div', { className: 'model-notice' });
   const stage = element('div', { className: 'model-stage' });
-  const scene = createScene(stage, selectPart);
+  const scene = createScene(stage, selectPart, showZoom);
   stage.append(notice, tools);
   container.replaceChildren(element('div', { className: 'model-viewer' },
     element('div', { className: 'model-panel' }, title, picker, selection, search, noMatch, partList, credits),
@@ -84,7 +86,13 @@ export function mount(container, { data, selected, onSelect }) {
   });
   search.addEventListener('input', filterParts);
   setPanning(false);
+  showZoom(zoom);
   update({ selected });
+
+  function showZoom(next) {
+    zoom = next;
+    onView?.({ zoom, marks });
+  }
 
   function setPanning(panning) {
     scene.setPanning(panning);
@@ -187,7 +195,7 @@ export function mount(container, { data, selected, onSelect }) {
         askToLoad(record, `${record.name} is larger than ${megabytes(limit)}.`);
         return;
       }
-      await scene.show(bytes, record, signal);
+      await scene.show(bytes, record, zoom, signal);
       if (signal.aborted) return;
       listParts(record.parts);
       selection.textContent = 'Select a part';
@@ -199,7 +207,12 @@ export function mount(container, { data, selected, onSelect }) {
     }
   }
 
-  function update({ data, selected }) {
+  function update({ data, selected, view }) {
+    if (view) {
+      showZoom(view.zoom);
+      scene.zoomTo(zoom);
+      if (!data && selected === undefined) return;
+    }
     if (data) records = readRecords(data);
     picker.replaceChildren(...records.map(({ id, name }) => new Option(name, id)));
     picker.hidden = records.length < 2;
