@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild viewer/src/viewer.js --bundle --minify --format=esm --target=es2022 --outfile=viewer/viewer.js",
-    "dev": "npm run build -- --servedir=viewer --watch"
+    "dev": "npm run build -- --servedir=. --cors-origin=* --watch"
   },
   "dependencies": {
     "three": "0.187.0"
