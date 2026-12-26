@@ -18,12 +18,6 @@ function button(label, onclick) {
   return element('button', { type: 'button', textContent: label, onclick });
 }
 
-// A link that opens in a new tab, or plain text if there is no web address.
-function link(text, url) {
-  if (!/^https?:\/\//i.test(url)) return text;
-  return element('a', { href: url, textContent: text, target: '_blank', rel: 'noopener noreferrer' });
-}
-
 function readRecords(data) {
   const records = data.filter(({ format }) => format === FORMAT).flatMap(({ url, records }) =>
     records.map(record => ({ ...record, model: new URL(record.model, url).href })));
@@ -50,21 +44,14 @@ async function download(url, limit, signal, onProgress) {
   return new Blob(chunks).arrayBuffer();
 }
 
-export function mount(container, { data, selected, view, onSelect, onView }) {
+export function mount(container, { data, selected, part, view, onSelect, onView }) {
   let records = readRecords(data);
   let current; // the record being shown
   let currentPart; // id of the selected part in it
+  let loaded = false;
   let loading; // AbortController of the load in progress
-  let partButtons = new Map();
   let zoom = view?.zoom ?? startZoom;
 
-  const title = element('h1');
-  const picker = element('select', { ariaLabel: 'Model' });
-  const selection = element('p', { className: 'model-selection', role: 'status' });
-  const search = element('input', { type: 'search', placeholder: 'Find a part', ariaLabel: 'Find a part' });
-  const partList = element('ul', { className: 'model-parts', ariaLabel: 'Model parts' });
-  const noMatch = element('p', { textContent: 'No matching parts', hidden: true });
-  const credits = element('p', { className: 'model-credits' });
   const rotate = button('Rotate', () => setPanning(false));
   const pan = button('Pan', () => setPanning(true));
   const fade = button('Fade selected', () => { scene.toggleFade(currentPart); updateTools(); });
@@ -73,21 +60,18 @@ export function mount(container, { data, selected, view, onSelect, onView }) {
   const tools = element('div', { className: 'model-tools', role: 'group', ariaLabel: 'Model controls' },
     rotate, pan, fade, restore);
   const notice = element('div', { className: 'model-notice' });
-  const stage = element('div', { className: 'model-stage' });
-  const scene = createScene(stage, selectPart, showZoom);
-  stage.append(notice, tools);
-  container.replaceChildren(element('div', { className: 'model-viewer' },
-    element('div', { className: 'model-panel' }, title, picker, selection, search, noMatch, partList, credits),
-    stage));
+  const root = element('div', { className: 'model-viewer' });
+  const scene = createScene(root, id => {
+    selectPart(id);
+    onSelect?.(current.id, id);
+  }, showZoom);
+  root.append(notice, tools);
+  container.replaceChildren(root);
 
-  picker.addEventListener('change', () => {
-    show(records.find(record => record.id === picker.value));
-    onSelect?.(current.id);
-  });
-  search.addEventListener('input', filterParts);
   setPanning(false);
   showZoom(zoom);
-  update({ selected });
+  update({ selected, part });
+  if (current.id !== selected) onSelect?.(current.id);
 
   function showZoom(next) {
     zoom = next;
@@ -101,34 +85,15 @@ export function mount(container, { data, selected, view, onSelect, onView }) {
   }
 
   function updateTools() {
-    fade.disabled = !currentPart;
+    fade.disabled = !loaded || !currentPart;
     fade.textContent = scene.isFaded(currentPart) ? 'Restore selected' : 'Fade selected';
     restore.disabled = !scene.hasFaded();
   }
 
-  function filterParts() {
-    const query = search.value.trim().toLowerCase();
-    let matches = 0;
-    for (const control of partButtons.values()) {
-      const match = control.textContent.toLowerCase().includes(query);
-      control.parentElement.hidden = !match;
-      if (match) matches++;
-    }
-    noMatch.hidden = matches > 0;
-  }
-
+  // A part that is chosen before its model has loaded is selected once it has.
   function selectPart(id) {
-    if (currentPart) partButtons.get(currentPart).ariaPressed = 'false';
-    currentPart = id;
-    const control = partButtons.get(id);
-    control.ariaPressed = 'true';
-    if (control.parentElement.hidden) {
-      search.value = '';
-      filterParts();
-    }
-    control.scrollIntoView({ block: 'nearest' });
-    selection.textContent = control.textContent;
-    scene.select(id);
+    currentPart = current.parts.some(entry => entry.id === id) ? id : undefined;
+    if (loaded) scene.select(currentPart);
     updateTools();
   }
 
@@ -137,48 +102,18 @@ export function mount(container, { data, selected, view, onSelect, onView }) {
     notice.hidden = !children.length;
   }
 
-  function showCredits({ source }) {
-    credits.hidden = !source;
-    if (!source) return;
-    const { title, creator, version, url, release, license, licenseUrl, modified } = source;
-    const items = [
-      title && link([title, version].filter(Boolean).join(' '), release ?? url),
-      creator && link(creator, url),
-      license && link(license, licenseUrl),
-      modified && 'Modified',
-    ].filter(Boolean);
-    credits.replaceChildren(...items.flatMap((item, index) => index ? [' · ', item] : [item]));
-  }
-
   function show(record) {
     current = record;
-    picker.value = record.id;
-    title.textContent = record.name;
-    showCredits(record);
     loading?.abort();
     scene.clear();
-    currentPart = undefined;
-    search.value = '';
-    listParts([]);
-    updateTools();
-    selection.textContent = '';
+    loaded = false;
+    selectPart();
     if (isLarge(record)) askToLoad(record, `${record.name} is a ${megabytes(record.bytes)} download.`);
     else load(record, AUTO_LOAD_LIMIT);
   }
 
   function askToLoad(record, message) {
     setNotice(element('p', { textContent: message }), button('Load model', () => load(record, Infinity)));
-  }
-
-  function listParts(parts) {
-    partButtons = new Map(parts.map(({ id, label }) => {
-      const control = button(label, () => selectPart(id));
-      control.ariaPressed = 'false';
-      return [id, control];
-    }));
-    partList.replaceChildren(...[...partButtons.values()].map(control => element('li', {}, control)));
-    search.disabled = !parts.length;
-    noMatch.hidden = true;
   }
 
   async function load(record, limit) {
@@ -197,8 +132,8 @@ export function mount(container, { data, selected, view, onSelect, onView }) {
       }
       await scene.show(bytes, record, zoom, signal);
       if (signal.aborted) return;
-      listParts(record.parts);
-      selection.textContent = 'Select a part';
+      loaded = true;
+      if (currentPart) selectPart(currentPart);
       setNotice();
     } catch (error) {
       if (signal.aborted) return;
@@ -207,20 +142,16 @@ export function mount(container, { data, selected, view, onSelect, onView }) {
     }
   }
 
-  function update({ data, selected, view }) {
-    if (view) {
-      showZoom(view.zoom);
+  function update(changes) {
+    if (changes.view) {
+      showZoom(changes.view.zoom);
       scene.zoomTo(zoom);
-      if (!data && selected === undefined) return;
     }
-    if (data) records = readRecords(data);
-    picker.replaceChildren(...records.map(({ id, name }) => new Option(name, id)));
-    picker.hidden = records.length < 2;
-    title.hidden = !picker.hidden;
+    if (changes.data) records = readRecords(changes.data);
     const byId = id => records.find(record => record.id === id);
-    const next = byId(selected) ?? byId(current?.id) ?? records.find(record => !isLarge(record)) ?? records[0];
-    if (JSON.stringify(next) === JSON.stringify(current)) picker.value = current.id;
-    else show(next);
+    const next = byId(changes.selected) ?? byId(current?.id) ?? records.find(record => !isLarge(record)) ?? records[0];
+    if (JSON.stringify(next) !== JSON.stringify(current)) show(next);
+    if ('part' in changes && changes.part !== currentPart) selectPart(changes.part);
   }
 
   return { update };

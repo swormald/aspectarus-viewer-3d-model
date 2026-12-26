@@ -211,9 +211,10 @@ export function createScene(container, onPick, onZoom) {
       render();
     },
 
-    // Highlights a part and centres the view on it.
+    // Highlights a part and centres the view on it. Without an id, no part is highlighted.
     select(id) {
       selected = id;
+      if (!id) return paint();
       const center = new THREE.Box3().setFromObject(model.nodes.get(id).object).getCenter(new THREE.Vector3());
       camera.position.add(center).sub(controls.target);
       controls.target.copy(center);
